@@ -66,7 +66,7 @@ GET {{baseUrl}}/api/incidents/PASTE_INCIDENT_ID_HERE
 
 
 ### Resolve incident
-PATCH {{baseUrl}}/api/incidents/180c0c2f-a51c-4836-937b-814bc76e3ca9/status
+PATCH {{baseUrl}}/api/incidents/3d94f3be-5961-431b-a161-eda7a6e081cc/status
 Content-Type: application/json
 
 {
