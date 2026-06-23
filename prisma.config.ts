@@ -9,6 +9,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url: env("DATABASE_URL") ??
+    "postgresql://infrapulse:infrapulse@postgres:5432/infrapulse_db?schema=public",
   },
 });
