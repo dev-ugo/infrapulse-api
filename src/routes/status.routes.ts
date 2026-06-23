@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { incidents, services } from "../data/in-memory.db.js";
+import prisma from "../lib/prisma.js";
 
 const router = Router();
 
@@ -9,15 +9,16 @@ type GlobalStatus =
   | "MAJOR_OUTAGE"
   | "MAINTENANCE";
 
-function calculateGlobalStatus(): GlobalStatus {
-  const activeIncidents = incidents.filter(
-    (incident) => incident.status !== "RESOLVED"
-  );
-
+function calculateGlobalStatus(
+  services: { status: string }[],
+  activeIncidents: { severity: string }[]
+): GlobalStatus {
   const hasDownService = services.some((service) => service.status === "DOWN");
+
   const hasDegradedService = services.some(
     (service) => service.status === "DEGRADED"
   );
+
   const hasMaintenanceService = services.some(
     (service) => service.status === "MAINTENANCE"
   );
@@ -41,45 +42,63 @@ function calculateGlobalStatus(): GlobalStatus {
   return "OPERATIONAL";
 }
 
-router.get("/", (req, res) => {
-  const activeIncidents = incidents.filter(
-    (incident) => incident.status !== "RESOLVED"
-  );
+router.get("/", async (req, res) => {
+  try {
+    const services = await prisma.monitoredService.findMany({
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-  const enrichedIncidents = activeIncidents.map((incident) => {
-    const relatedService = services.find(
-      (service) => service.id === incident.serviceId
-    );
+    const activeIncidents = await prisma.incident.findMany({
+      where: {
+        status: {
+          not: "RESOLVED",
+        },
+      },
+      include: {
+        service: {
+          select: {
+            id: true,
+            name: true,
+            status: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-    return {
-      id: incident.id,
-      title: incident.title,
-      description: incident.description,
-      status: incident.status,
-      severity: incident.severity,
-      service: relatedService
-        ? {
-            id: relatedService.id,
-            name: relatedService.name,
-            status: relatedService.status,
-          }
-        : null,
-      createdAt: incident.createdAt,
-      updatedAt: incident.updatedAt,
-    };
-  });
-
-  return res.json({
-    globalStatus: calculateGlobalStatus(),
-    services: services.map((service) => ({
-      id: service.id,
-      name: service.name,
-      description: service.description,
-      status: service.status,
-      updatedAt: service.updatedAt,
-    })),
-    activeIncidents: enrichedIncidents,
-  });
+    return res.json({
+      globalStatus: calculateGlobalStatus(services, activeIncidents),
+      services: services.map((service) => ({
+        id: service.id,
+        name: service.name,
+        description: service.description,
+        status: service.status,
+        updatedAt: service.updatedAt,
+      })),
+      activeIncidents: activeIncidents.map((incident) => ({
+        id: incident.id,
+        title: incident.title,
+        description: incident.description,
+        status: incident.status,
+        severity: incident.severity,
+        service: {
+          id: incident.service.id,
+          name: incident.service.name,
+          status: incident.service.status,
+        },
+        createdAt: incident.createdAt,
+        updatedAt: incident.updatedAt,
+      })),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch public status",
+    });
+  }
 });
 
 export default router;
