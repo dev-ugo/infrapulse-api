@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import serviceRoutes from './routes/service.routes.js';
+import incidentRoutes from "./routes/incident.routes.js";
 
 const app = express();
 
@@ -15,5 +16,6 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/services", serviceRoutes);
+app.use("/api/incidents", incidentRoutes);
 
 export default app;

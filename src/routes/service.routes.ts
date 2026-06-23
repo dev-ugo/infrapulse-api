@@ -1,10 +1,9 @@
 import { Router } from "express";
 import { randomUUID } from "crypto";
 import type { MonitoredService, ServiceStatus } from "../types/services.types.js";
+import { services } from "../data/in-memory.db.js";
 
 const router = Router();
-
-const services: MonitoredService[] = [];
 
 const allowedStatuses: ServiceStatus[] = [
   "OPERATIONAL",
