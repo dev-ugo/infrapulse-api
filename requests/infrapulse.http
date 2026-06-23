@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:3000
+
+### Health check
+GET {{baseUrl}}/health
+
+
+### Get all services
+GET {{baseUrl}}/api/services
+
+
+### Create API Backend service
+POST {{baseUrl}}/api/services
+Content-Type: application/json
+
+{
+  "name": "API Backend",
+  "description": "Main backend API"
+}
+
+
+### Create Auth Service
+POST {{baseUrl}}/api/services
+Content-Type: application/json
+
+{
+  "name": "Auth Service",
+  "description": "Handles user authentication"
+}
+
+
+### Get service by id
+GET {{baseUrl}}/api/services/PASTE_SERVICE_ID_HERE
+
+
+### Update service status
+PATCH {{baseUrl}}/api/services/PASTE_SERVICE_ID_HERE/status
+Content-Type: application/json
+
+{
+  "status": "DOWN"
+}
+
+
+### Delete service
+DELETE {{baseUrl}}/api/services/PASTE_SERVICE_ID_HERE
+
+
+### Get all incidents
+GET {{baseUrl}}/api/incidents
+
+
+### Create incident
+POST {{baseUrl}}/api/incidents
+Content-Type: application/json
+
+{
+  "serviceId": "20a3f274-d57f-478a-9b25-a55b5e61ee64",
+  "title": "Login unavailable",
+  "description": "Users cannot log in",
+  "severity": "MAJOR"
+}
+
+
+### Get incident by id
+GET {{baseUrl}}/api/incidents/PASTE_INCIDENT_ID_HERE
+
+
+### Resolve incident
+PATCH {{baseUrl}}/api/incidents/PASTE_INCIDENT_ID_HERE/status
+Content-Type: application/json
+
+{
+  "status": "RESOLVED"
+}
