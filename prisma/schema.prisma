@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ServiceStatus {
+  OPERATIONAL
+  DEGRADED
+  DOWN
+  MAINTENANCE
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum IncidentSeverity {
+  MINOR
+  MAJOR
+  CRITICAL
+}
+
+model MonitoredService {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  status      ServiceStatus @default(OPERATIONAL)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  incidents   Incident[]
+
+  @@map("monitored_services")
+}
+
+model Incident {
+  id          String           @id @default(uuid())
+  serviceId   String
+  title       String
+  description String?
+  status      IncidentStatus   @default(INVESTIGATING)
+  severity    IncidentSeverity
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  resolvedAt  DateTime?
+
+  service     MonitoredService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@map("incidents")
+}
