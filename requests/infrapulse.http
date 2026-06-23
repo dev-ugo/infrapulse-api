@@ -54,7 +54,7 @@ POST {{baseUrl}}/api/incidents
 Content-Type: application/json
 
 {
-  "serviceId": "bb3594b0-9e81-4583-84e8-e623d0fd13ee",
+  "serviceId": "25b107f5-68e3-42b2-8bc1-fda9e917e015",
   "title": "Login unavailable",
   "description": "Users cannot log in",
   "severity": "MAJOR"
@@ -66,7 +66,7 @@ GET {{baseUrl}}/api/incidents/PASTE_INCIDENT_ID_HERE
 
 
 ### Resolve incident
-PATCH {{baseUrl}}/api/incidents/52648b3d-2d5c-48a4-b4a4-1e2d8d963c25/status
+PATCH {{baseUrl}}/api/incidents/180c0c2f-a51c-4836-937b-814bc76e3ca9/status
 Content-Type: application/json
 
 {
